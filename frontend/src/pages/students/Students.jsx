@@ -55,6 +55,7 @@ export default function Students() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async API loading
     loadStudents();
   }, []);
 

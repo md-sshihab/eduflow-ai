@@ -58,6 +58,7 @@ export default function AIChat() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async API loading
     loadConversations();
   }, []);
 
@@ -96,7 +97,7 @@ export default function AIChat() {
     if (!value || loading) return;
 
     const userMessage = {
-      id: `user-${Date.now()}`,
+      id: `user-${crypto.randomUUID()}`,
       role: "user",
       content: value,
     };
@@ -114,7 +115,7 @@ export default function AIChat() {
       setMessages((current) => [
         ...current,
         {
-          id: `assistant-${Date.now()}`,
+          id: `assistant-${crypto.randomUUID()}`,
           role: "assistant",
           content: data.assistant_message,
         },

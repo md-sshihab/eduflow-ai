@@ -75,6 +75,7 @@ export default function Attendance() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async API loading
     loadData();
   }, []);
 

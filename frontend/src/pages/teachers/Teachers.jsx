@@ -54,6 +54,7 @@ export default function Teachers() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async API loading
     loadTeachers();
   }, []);
 
