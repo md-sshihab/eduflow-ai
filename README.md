@@ -105,7 +105,7 @@ Install the following software before running the project:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/eduflow-ai.git
+git clone https://github.com/md-sshihab/eduflow-ai.git
 cd eduflow-ai
 ```
 
@@ -145,9 +145,18 @@ Never commit actual `.env` files or API keys.
 
 From the project root:
 
-```bash
+````bash
 docker compose up --build -d
-```
+
+Apply database migrations after the services are healthy:
+
+```bash
+docker compose exec backend uv run alembic upgrade head
+
+Apply database migrations after the services are healthy:
+
+
+````
 
 Check running services:
 
@@ -234,6 +243,8 @@ Knowledge retrieval is scoped to the relevant coaching center.
 ### 4. Model Context Protocol (MCP)
 
 EduFlow AI includes an MCP server that exposes application capabilities to MCP-compatible clients.
+
+**Security note:** MCP tools/resources currently accept a center_id argument. Do not expose /mcp publicly or use it with real multi-tenant data until authentication and server-side tenant authorization are enforced.
 
 MCP components:
 
@@ -349,9 +360,9 @@ http://localhost:5173
 
 ## Author
 
-**Developer:** Your Name
+**Developer:** Md. Sofiullah Shihab
 
-**GitHub:** https://github.com/YOUR_USERNAME
+**GitHub:** https://github.com/md-sshihab
 
 ---
 
