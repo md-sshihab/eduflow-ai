@@ -1,5 +1,7 @@
 import logging
 
+import logging
+
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from google.genai import types
@@ -19,6 +21,9 @@ from app.modules.knowledge.services.knowledge_service import (
 )
 
 logger = logging.getLogger(__name__)
+
+logger = logging.getLogger(__name__)
+
 
 TOOL_FUNCTIONS = {
     "get_student_info": get_student_info,
