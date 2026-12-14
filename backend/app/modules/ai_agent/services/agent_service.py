@@ -1,3 +1,4 @@
+import logging
 
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,6 +18,7 @@ from app.modules.knowledge.services.knowledge_service import (
     retrieve_knowledge,
 )
 
+logger = logging.getLogger(__name__)
 
 TOOL_FUNCTIONS = {
     "get_student_info": get_student_info,
@@ -32,22 +34,29 @@ async def run_agent(
     center_id: int
 ):
     try:
-        # Step 1: Retrieve relevant knowledge from pgvector
-        knowledge_results = await retrieve_knowledge(
-            db=db,
-            center_id=center_id,
-            query=message,
-            limit=5
-        )
+        # Knowledge retrieval is optional.
+        knowledge_context = ""
 
-        knowledge_context = "\n\n".join(
-            [
-                f"Source: {item['source']}\nContent: {item['content']}"
-                for item in knowledge_results
-            ]
-        )
+        try:
+            knowledge_results = await retrieve_knowledge(
+                db=db,
+                center_id=center_id,
+                query=message,
+                limit=5
+            )
 
-        # Step 2: Prepare the prompt with retrieved context
+            knowledge_context = "\n\n".join(
+                [
+                    f"Source: {item['source']}\nContent: {item['content']}"
+                    for item in knowledge_results
+                ]
+            )
+
+        except Exception:
+            logger.exception(
+                "Knowledge retrieval failed. Continuing without knowledge context."
+            )
+
         agent_message = message
 
         if knowledge_context:
@@ -59,12 +68,12 @@ Relevant Knowledge Base Context:
 {knowledge_context}
 
 Instructions:
-- Use the knowledge context when it is relevant.
+- Use the knowledge context when relevant.
 - Do not invent information.
-- If the context does not contain the answer, clearly say that the information is unavailable in the knowledge base.
+- If information is unavailable, say so clearly.
 """
 
-        # Step 3: Ask Gemini to process the request
+        # Ask Gemini
         response = await client.aio.models.generate_content(
             model=settings.GEMINI_MODEL,
             contents=agent_message,
@@ -77,11 +86,10 @@ Instructions:
 
         function_calls = response.function_calls
 
-        # Step 4: Return normal response if no tool is requested
         if not function_calls:
             return response.text or ""
 
-        # Step 5: Execute requested database tools
+        # Execute database tools
         tool_results = []
 
         for function_call in function_calls:
@@ -91,12 +99,12 @@ Instructions:
             tool_function = TOOL_FUNCTIONS.get(function_name)
 
             if tool_function is None:
-                raise ValueError("Unknown AI tool")
+                raise ValueError(f"Unknown AI tool: {function_name}")
 
             student_id = arguments.get("student_id")
 
             if not isinstance(student_id, int):
-                raise ValueError("Invalid student ID")
+                raise ValueError("Invalid student database ID")
 
             result = await tool_function(
                 db=db,
@@ -111,7 +119,6 @@ Instructions:
                 )
             )
 
-        # Step 6: Generate final response using tool results
         final_response = await client.aio.models.generate_content(
             model=settings.GEMINI_MODEL,
             contents=[
@@ -136,6 +143,8 @@ Instructions:
         return final_response.text or ""
 
     except Exception as exc:
+        logger.exception("AI agent processing failed")
+
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="AI agent could not process the request"
