@@ -126,3 +126,24 @@ async def delete_student(
     await student_repository.delete_student(db, student)
 
     return {"message": "Student deactivated successfully"}
+
+
+
+async def get_my_profile(db: AsyncSession, current_user):
+    result = await db.execute(
+        select(Student).where(
+            Student.user_id == current_user.id,
+            Student.center_id == current_user.center_id,
+            Student.is_active == True,
+        )
+    )
+
+    student = result.scalar_one_or_none()
+
+    if not student:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Student profile not found",
+        )
+
+    return student

@@ -14,3 +14,5 @@ from app.modules.ai_chat.models.conversation import Conversation
 from app.modules.ai_chat.models.message import Message
 from app.modules.knowledge.models.knowledge_chunk import KnowledgeChunk
 from app.modules.teachers.models.teacher_application import TeacherApplication
+
+from app.modules.students.models.student_application import StudentApplication
