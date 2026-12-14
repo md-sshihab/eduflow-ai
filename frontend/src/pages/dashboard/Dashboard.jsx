@@ -4,9 +4,9 @@ import {
   Users,
   GraduationCap,
   BookOpen,
-  Wallet,
-  CalendarCheck,
+  Layers,
   Clock,
+  CalendarCheck,
   ArrowUpRight,
 } from "lucide-react";
 
@@ -16,29 +16,6 @@ import {
   getDashboardRevenue,
   getDashboardActivities,
 } from "../../services/dashboardService";
-
-const activities = [
-  {
-    title: "New student registered",
-    description: "A new student joined the coaching center.",
-    time: "Recently",
-  },
-  {
-    title: "Attendance updated",
-    description: "Student attendance was recorded.",
-    time: "Recently",
-  },
-  {
-    title: "Fee payment received",
-    description: "A student payment was recorded.",
-    time: "Recently",
-  },
-  {
-    title: "New exam created",
-    description: "An examination was scheduled.",
-    time: "Recently",
-  },
-];
 
 const months = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -71,8 +48,8 @@ export default function Dashboard() {
 
         setStatsData(stats);
         setTodaySummary(summary);
-        setRevenueData(revenue.data || []);
-        setActivities(activityResponse.data || []);
+        setRevenueData(Array.isArray(revenue) ? revenue : []);
+        setActivities(Array.isArray(activityResponse) ? activityResponse : []);
       } catch (err) {
         setError(
           err.response?.data?.detail ||
@@ -108,7 +85,7 @@ export default function Dashboard() {
     {
       title: "Total Batches",
       value: statsData?.total_batches ?? 0,
-      icon: Wallet,
+      icon: Layers,
       color: "bg-orange-100 text-orange-600",
     },
   ];

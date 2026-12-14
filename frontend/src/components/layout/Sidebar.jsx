@@ -12,12 +12,12 @@ import {
   Trophy,
   UserCheck,
   MessageSquare,
-  Settings,
   LogOut,
   X,
 } from "lucide-react";
 
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { logoutUser } from "../../services/authService";
 
 const menuItems = [
   { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
@@ -35,6 +35,13 @@ const menuItems = [
 ];
 
 export default function Sidebar({ isOpen, onClose }) {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logoutUser();
+    navigate("/login", { replace: true });
+  };
+
   return (
     <>
       {isOpen && (
@@ -89,15 +96,8 @@ export default function Sidebar({ isOpen, onClose }) {
         </nav>
 
         <div className="border-t border-slate-700 p-4">
-          <NavLink
-            to="/settings"
-            className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-slate-300 hover:bg-slate-800"
-          >
-            <Settings size={19} />
-            Settings
-          </NavLink>
 
-          <button className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-red-400 hover:bg-slate-800">
+          <button onClick={handleLogout} className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-red-400 hover:bg-slate-800">
             <LogOut size={19} />
             Logout
           </button>
