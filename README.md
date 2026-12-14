@@ -394,7 +394,7 @@ uv run alembic upgrade head
    https://github.com/md-sshihab/eduflow-ai
 
 2. **Project Demo Video**
-   [Add Google Drive demo video link here]
+   [Watch Demo Video](https://drive.google.com/file/d/1A4POvqF3c0y5bL8BLHN1xqrEeFEmy80J/view?usp=drive_link)
 
 3. **Live Backend API Documentation**
    https://eduflow-backend-ifk0.onrender.com/docs
