@@ -385,3 +385,16 @@ Before running the seed script, apply all database migrations:
 cd backend
 uv run alembic upgrade head
 ```
+
+---
+
+## Submission Links
+
+1. **GitHub Repository**
+   https://github.com/md-sshihab/eduflow-ai
+
+2. **Project Demo Video**
+   [Add Google Drive demo video link here]
+
+3. **Live Backend API Documentation**
+   https://eduflow-backend-ifk0.onrender.com/docs
