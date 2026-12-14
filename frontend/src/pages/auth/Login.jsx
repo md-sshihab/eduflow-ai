@@ -27,8 +27,18 @@ export default function Login() {
     setLoading(true);
 
     try {
-      await loginUser(email, password);
-      navigate("/dashboard");
+      const result = await loginUser(email, password);
+      const role = result.user?.role;
+
+      if (role === "teacher") {
+        navigate("/teacher-dashboard", { replace: true });
+      } else if (role === "center_admin" || role === "super_admin") {
+        navigate("/dashboard", { replace: true });
+      } else {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("current_user");
+        setError("Your account role is not supported.");
+      }
     } catch (err) {
       setError(
         err.response?.data?.detail ||
@@ -147,6 +157,13 @@ export default function Login() {
             className="font-semibold text-indigo-600 hover:text-indigo-700"
           >
             Create an account
+          </Link>
+        </p>
+
+        <p className="mt-3 text-center text-sm text-slate-500">
+          Are you a teacher?{" "}
+          <Link to="/teacher-register" className="font-semibold text-indigo-600 hover:text-indigo-700">
+            Apply for a teacher account
           </Link>
         </p>
 

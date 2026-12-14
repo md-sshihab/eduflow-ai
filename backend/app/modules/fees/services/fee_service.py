@@ -71,21 +71,19 @@ async def make_payment(
     center_id: int,
     data: FeePayment
 ):
-    fee = await get_fee(db, fee_id, center_id)
+    # Use the same transaction-safe payment flow as the Payments module.
+    from app.modules.payments.schemas.payment import PaymentCreate
+    from app.modules.payments.services import payment_service
 
-    due_amount = fee.total_amount - fee.paid_amount
+    payment_data = PaymentCreate(
+        fee_id=fee_id,
+        amount=data.amount,
+        payment_method="cash"
+    )
 
-    if data.amount > due_amount:
-        raise HTTPException(
-            status_code=400,
-            detail="Payment exceeds due amount"
-        )
+    await payment_service.create_payment(
+        db, payment_data, center_id
+    )
 
-    fee.paid_amount += data.amount
-
-    if fee.paid_amount == fee.total_amount:
-        fee.status = "paid"
-    else:
-        fee.status = "partial"
-
-    return await fee_repository.update_fee(db, fee)
+    # Preserve the existing FeeResponse API contract.
+    return await get_fee(db, fee_id, center_id)

@@ -12,6 +12,7 @@ import {
   Trophy,
   UserCheck,
   MessageSquare,
+  ClipboardList,
   LogOut,
   X,
 } from "lucide-react";
@@ -20,22 +21,35 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { logoutUser } from "../../services/authService";
 
 const menuItems = [
-  { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-  { name: "Students", path: "/students", icon: Users },
-  { name: "Teachers", path: "/teachers", icon: GraduationCap },
-  { name: "Courses", path: "/courses", icon: BookOpen },
-  { name: "Batches", path: "/batches", icon: Layers },
+  { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard, roles: ["center_admin", "super_admin"] },
+  { name: "My Dashboard", path: "/teacher-dashboard", icon: LayoutDashboard, roles: ["teacher"] },
+  { name: "Students", path: "/students", icon: Users, roles: ["center_admin", "super_admin"] },
+  { name: "Teachers", path: "/teachers", icon: GraduationCap, roles: ["center_admin", "super_admin"] },
+  { name: "Teacher Applications", path: "/teacher-applications", icon: ClipboardList, roles: ["center_admin", "super_admin"] },
+  { name: "Courses", path: "/courses", icon: BookOpen, roles: ["center_admin", "super_admin"] },
+  { name: "Batches", path: "/batches", icon: Layers, roles: ["center_admin", "super_admin"] },
   { name: "Attendance", path: "/attendance", icon: ClipboardCheck },
-  { name: "Fees", path: "/fees", icon: Wallet },
-  { name: "Payments", path: "/payments", icon: CreditCard },
-  { name: "Exams", path: "/exams", icon: FileText },
-  { name: "Results", path: "/results", icon: Trophy },
-  { name: "Enrollments", path: "/enrollments", icon: UserCheck },
-  { name: "AI Assistant", path: "/ai-chat", icon: MessageSquare },
+  { name: "Fees", path: "/fees", icon: Wallet, roles: ["center_admin", "super_admin"] },
+  { name: "Payments", path: "/payments", icon: CreditCard, roles: ["center_admin", "super_admin"] },
+  { name: "Exams", path: "/exams", icon: FileText, roles: ["center_admin", "super_admin"] },
+  { name: "Results", path: "/results", icon: Trophy, roles: ["center_admin", "super_admin"] },
+  { name: "Enrollments", path: "/enrollments", icon: UserCheck, roles: ["center_admin", "super_admin"] },
+  { name: "AI Assistant", path: "/ai-chat", icon: MessageSquare, roles: ["center_admin", "super_admin"] },
 ];
 
 export default function Sidebar({ isOpen, onClose }) {
   const navigate = useNavigate();
+
+  let user = {};
+  try {
+    user = JSON.parse(localStorage.getItem("current_user") || "{}");
+  } catch {
+    user = {};
+  }
+
+  const visibleMenuItems = menuItems.filter(
+    (item) => !item.roles || item.roles.includes(user.role)
+  );
 
   const handleLogout = () => {
     logoutUser();
@@ -72,7 +86,7 @@ export default function Sidebar({ isOpen, onClose }) {
             Main Menu
           </p>
 
-          {menuItems.map((item) => {
+          {visibleMenuItems.map((item) => {
             const Icon = item.icon;
 
             return (
